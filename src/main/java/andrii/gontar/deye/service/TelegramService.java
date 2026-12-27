@@ -1,0 +1,48 @@
+package andrii.gontar.deye.service;
+
+import andrii.gontar.deye.config.ReportingConfig;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.io.IOException;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.text.SimpleDateFormat;
+import java.util.*;
+
+public class TelegramService {
+    private final String url;
+    private final RestClient restClient;
+
+    private final ReportingConfig reportingConfig;
+
+    public TelegramService(RestClient restClient, ReportingConfig reportingConfig) {
+        this.reportingConfig = reportingConfig;
+        this.restClient = restClient;
+        url = "https://api.telegram.org/bot" + reportingConfig.getSecret() + "/sendRichMessage";
+    }
+
+    public boolean sendMessage(String type, String message) {
+        if (reportingConfig.isLogging()) {
+            try {
+                Files.write(Paths.get(String.join("_", type, new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date())+".html")),
+                        Collections.singleton(message));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        if (!reportingConfig.isEnable() || !reportingConfig.getTypes().contains(type)) {
+            return false;
+        }
+        LinkedMultiValueMap<String, String> params = new LinkedMultiValueMap();
+        params.add("chat_id", reportingConfig.getChat());
+        params.add("rich_message", "{\"html\":\"" + message + "\"}");
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(url)
+                .queryParams(params);
+        URI uri = builder.build().encode().toUri();
+        restClient.get().uri(uri).retrieve().toEntity(String.class);
+        return true;
+    }
+}

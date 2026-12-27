@@ -1,0 +1,34 @@
+<div>
+    <span>
+        <p th:if='${event.newType == "STABLE"}'>&#128161; <b>Світло з'явилось.</b></p>
+        <p th:if='${event.newType == "UNSTABLE"}'>&#128293; <b>Електромережа не стабільна (можливо електроенергія надходить від <u>генератора</u>).</b></p>
+        <p th:if='${event.newType == "OFFLINE"}'>&#128267; <b>Світло зникло.</b></p>
+    </span>
+    <span th:if='${event.newType == "UNSTABLE"}'>
+        <p>&#9889; Фаза #1: <span th:utext="${event.voltage1}"></span></p>
+        <p>&#9889; Фаза #2: <span th:utext="${event.voltage2}"></span></p>
+        <p>&#9889; Фаза #3: <span th:utext="${event.voltage3}"></span></p>
+        <p>&#9889; Частота: <span th:utext="${event.frequency}"></span></p>
+    </span>
+    <span>
+        <p th:if='${event.prevType == "STABLE"}'>&#128340; Світло було <span
+                th:utext="${event.prevDuration}"></span>.</p>
+        <p th:if='${event.prevType == "UNSTABLE"}'>&#128340; Мережа стабілізувалась за <span
+                th:utext="${event.prevDuration}"></span>.</p>
+        <p th:if='${event.prevType == "OFFLINE"}'>&#128340; Батарея використовувалась <span
+                th:utext="${event.prevDuration}"></span>.</p>
+    </span>
+    <span>
+        <p th:if='${event.prevSoc == event.newSoc}'>&#129309; Заряд акумулятора не змінився (<span
+                th:utext="${event.newSoc}"></span>%).</p>
+        <p th:if='${event.prevSoc > event.newSoc}'>&#128201; Акумулятор розрядився на <span
+                th:utext="${event.prevSoc - event.newSoc}"></span>% (<span th:utext="${event.prevSoc}"></span>% -> <span
+                th:utext="${event.newSoc}"></span>%).</p>
+        <p th:if='${event.prevSoc < event.newSoc}'>&#128200; Акумулятор зарядився на <span
+                th:utext="${event.newSoc - event.prevSoc}"></span>% (<span th:utext="${event.prevSoc}"></span>% -> <span
+                th:utext="${event.newSoc}"></span>%).</p>
+    </span>
+    <div>
+        <p>&#128197; Дата оновлення: <span th:utext="${event.eventTime}"></span></p>
+    </div>
+</div>
