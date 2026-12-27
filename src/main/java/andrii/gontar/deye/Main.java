@@ -1,9 +1,6 @@
 package andrii.gontar.deye;
 
 import andrii.gontar.deye.config.FullConfig;
-import andrii.gontar.deye.model.Day;
-import andrii.gontar.deye.model.DeyeInfo;
-import andrii.gontar.deye.model.Interval;
 import andrii.gontar.deye.service.*;
 import org.apache.commons.cli.*;
 import tools.jackson.dataformat.toml.TomlMapper;
@@ -12,11 +9,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
-import java.util.Map;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) throws IOException {
         Options options = new Options();

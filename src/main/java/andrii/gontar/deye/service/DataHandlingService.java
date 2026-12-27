@@ -82,16 +82,23 @@ public class DataHandlingService {
             if (stateContainer.getCurrent().getGridStatus().equals(info.getGridStatus())) {
                 return false;
             }
-            stateContainer.getCurrent().setFinished(info.getTimestamp());
-            stateContainer.getCurrent().setSocEnded(info.getSoc());
-            stateContainer.setPrevious(stateContainer.getCurrent());
+            if (Boolean.TRUE.equals(stateContainer.getCurrent().getPublished())) {
+                stateContainer.setPrevious(stateContainer.getCurrent());
+            }
+            stateContainer.getPrevious().setFinished(info.getTimestamp());
+            stateContainer.getPrevious().setSocEnded(info.getSoc());
             info.setStarted(info.getTimestamp());
             info.setSocStarted(info.getSoc());
-            info.setPublished(true);
+            info.setPublished(false);
             stateContainer.setCurrent(info);
         }
         String message = templateService.generateInvertorInfo(stateContainer.getPrevious(), stateContainer.getCurrent());
-        telegramService.sendMessage("charge_status", message);
+        if (!DeyeConstants.State.GENERATOR.equals(info.getGridStatus())
+                || (info.getSoc() < fullConfig.getReporting().getGeneratorReportMin()
+                && !Boolean.TRUE.equals(stateContainer.getCurrent().getPublished()))) {
+            stateContainer.getCurrent().setPublished(true);
+            telegramService.sendMessage("charge_status", message);
+        }
         return true;
     }
 }
