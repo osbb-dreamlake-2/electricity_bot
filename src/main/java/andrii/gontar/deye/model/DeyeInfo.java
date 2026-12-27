@@ -22,4 +22,6 @@ public class DeyeInfo {
     private String gridStatus;
     private List<Float> voltage;
     private Float frequency;
+    private List<Integer> notifications;
+    private Boolean reported;
 }

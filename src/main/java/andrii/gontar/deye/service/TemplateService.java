@@ -29,7 +29,6 @@ public class TemplateService {
         resolver.setOrder(1);
         engine = new TemplateEngine();
         engine.setTemplateResolver(resolver);
-
     }
 
     public String generateInvertorInfo(DeyeInfo previousStatus, DeyeInfo newStatus) {

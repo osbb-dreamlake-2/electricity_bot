@@ -5,11 +5,8 @@ import andrii.gontar.deye.model.Day;
 import andrii.gontar.deye.model.DeyeInfo;
 import andrii.gontar.deye.model.FirebaseContainer;
 import andrii.gontar.deye.model.Interval;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
 
-import java.net.URI;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -29,14 +26,14 @@ public class DataHandlingService {
 
     public DataHandlingService(FullConfig config) {
         this.fullConfig = config;
-        this.telegramService =  new TelegramService(restClient,config.getReporting());
+        this.telegramService = new TelegramService(restClient, config.getReporting());
         this.templateService = new TemplateService();
         this.scheduleService = new ScheduleService(restClient, config.getDisconnection());
         this.firebaseService = new FirebaseService(restClient, config.getFirebase());
         this.deyeService = new DeyeService(restClient, config.getInvertor());
     }
 
-    public void processData(){
+    public void processData() {
         DeyeInfo deyeInfo = deyeService.getInfo();
         Map<Day, List<Interval>> intervals = scheduleService.getSchedule();
         updateState(deyeInfo, intervals);
@@ -82,25 +79,16 @@ public class DataHandlingService {
         if (stateContainer.getCurrent() == null) {
             stateContainer.setCurrent(info);
         } else {
-            if (stateContainer.getCurrent().getDeviceStatus().equals(info.getDeviceStatus())) {
-                if (stateContainer.getCurrent().getGridStatus().equals(info.getGridStatus())) {
-                    return false;
-                } else {
-                    stateContainer.getCurrent().setFinished(info.getTimestamp());
-                    stateContainer.getCurrent().setSocEnded(info.getSoc());
-                    stateContainer.setPrevious(stateContainer.getCurrent());
-                    info.setStarted(info.getTimestamp());
-                    info.setSocStarted(info.getSoc());
-                    stateContainer.setCurrent(info);
-                }
-            } else {
-                stateContainer.getCurrent().setFinished(info.getTimestamp());
-                stateContainer.getCurrent().setSocEnded(info.getSoc());
-                stateContainer.setPrevious(stateContainer.getCurrent());
-                info.setStarted(info.getTimestamp());
-                info.setSocStarted(info.getSoc());
-                stateContainer.setCurrent(info);
+            if (stateContainer.getCurrent().getGridStatus().equals(info.getGridStatus())) {
+                return false;
             }
+            stateContainer.getCurrent().setFinished(info.getTimestamp());
+            stateContainer.getCurrent().setSocEnded(info.getSoc());
+            stateContainer.setPrevious(stateContainer.getCurrent());
+            info.setStarted(info.getTimestamp());
+            info.setSocStarted(info.getSoc());
+            info.setPublished(true);
+            stateContainer.setCurrent(info);
         }
         String message = templateService.generateInvertorInfo(stateContainer.getPrevious(), stateContainer.getCurrent());
         telegramService.sendMessage("charge_status", message);

@@ -1,15 +1,15 @@
 <div>
     <div><p>&#128227; <b>Оновлення графіків для черги <span th:utext="${queue}"></span></b></p></div>
     <div th:each="day : ${days}">
-    <div th:if="${day.intervals.isEmpty()}">
-        <p>&#128197; <span th:utext="${day.date}"></span> відключень не знайдено.</p>
-    </div>
+        <div th:if="${day.intervals.isEmpty()}">
+            <p>&#128197; <span th:utext="${day.date}"></span> відключень не знайдено.</p>
+        </div>
         <div th:if="${not day.intervals.isEmpty()}">
-        <p>&#128197; <span th:utext="${day.date}"></span> прогнозують наступні відключення:</p>
-        <span th:each="inerval : ${day.intervals}">
-            <span>&#128340; <span th:utext="${inerval.from}"></span> - <span th:utext="${inerval.to}"></span> (<span
-                    th:utext="${inerval.duration}"></span>)</span>
+            <p>&#128197; <span th:utext="${day.date}"></span> прогнозують наступні відключення:</p>
+            <span th:each="inerval : ${day.intervals}">
+            <p><span>&#128340; <span th:utext="${inerval.from}"></span> - <span th:utext="${inerval.to}"></span> (<span
+                    th:utext="${inerval.duration}"></span>)</span></p>
         </span>
-    </div>
+        </div>
     </div>
 </div>

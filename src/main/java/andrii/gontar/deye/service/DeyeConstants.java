@@ -8,19 +8,6 @@ public final class DeyeConstants {
         public static final String ONLINE_VALUE = "Online";
         public static final String ALERT_VALUE = "Alert";
         public static final String OFFLINE_VALUE = "Offline";
-
-        public static String getMessage(String state) {
-            if (ONLINE_VALUE.equals(state)) {
-                return "&#9989; Інвертор прайює справно.<br/>";
-            }
-            if (ALERT_VALUE.equals(state)) {
-                return "&#9888; Зверніть увагу на повідомлення від інвертора.<br/>";
-            }
-            if (OFFLINE_VALUE.equals(state)) {
-                return "&#128683; Інвертор не доступний.<br/>";
-            }
-            return "";
-        }
     }
 
     public static class GridState {
@@ -32,32 +19,6 @@ public final class DeyeConstants {
         public static final String GRID = "Grid";
         public static final String GENERATOR = "Generator";
         public static final String BATTERY = "Battery";
-
-        public static String getTitle(String state) {
-            if (GRID.equals(state)) {
-                return " &#128161; Світло з'явилось.<br/><br/>";
-            }
-            if (GENERATOR.equals(state)) {
-                return "&#128293; Електромережа не стабільна (можливо електроенергія надходить від <u>генератора</u>).<br/><br/>";
-            }
-            if (BATTERY.equals(state)) {
-                return "&#128267; Світло зникло.<br/><br/>";
-            }
-            return "";
-        }
-
-        public static String getDuration(String state, long hour, long minutes) {
-            if (GRID.equals(state)) {
-                return "&#128340; Світло було " + hour + "год " + minutes + "хв<br/>";
-            }
-            if (GENERATOR.equals(state)) {
-                return "&#128340; Мережа стабілізувалась за "+hour+"год "+minutes+"хв<br/>";
-            }
-            if (BATTERY.equals(state)) {
-                return "&#128340; Інвертор працював "+hour+"год "+minutes+"хв<br/>";
-            }
-            return "";
-        }
     }
 
     public static class Url {
