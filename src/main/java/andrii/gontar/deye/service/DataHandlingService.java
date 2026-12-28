@@ -79,21 +79,25 @@ public class DataHandlingService {
         if (stateContainer.getCurrent() == null) {
             stateContainer.setCurrent(info);
         } else {
-            if (stateContainer.getCurrent().getGridStatus().equals(info.getGridStatus())) {
-                return false;
+            if (!stateContainer.getCurrent().getGridStatus().equals(info.getGridStatus())) {
+                stateContainer.getPrevious().setFinished(info.getTimestamp());
+                stateContainer.getPrevious().setSocEnded(info.getSoc());
+                info.setStarted(info.getTimestamp());
+                info.setSocStarted(info.getSoc());
+                info.setPublished(false);
+                stateContainer.setCurrent(info);
             }
-            if (Boolean.TRUE.equals(stateContainer.getCurrent().getPublished())) {
-                stateContainer.setPrevious(stateContainer.getCurrent());
-            }
-            stateContainer.getPrevious().setFinished(info.getTimestamp());
-            stateContainer.getPrevious().setSocEnded(info.getSoc());
-            info.setStarted(info.getTimestamp());
-            info.setSocStarted(info.getSoc());
-            info.setPublished(false);
-            stateContainer.setCurrent(info);
+        }
+        if(Boolean.TRUE.equals(stateContainer.getCurrent().getPublished())){
+            return false;
         }
         String message = templateService.generateInvertorInfo(stateContainer.getPrevious(), stateContainer.getCurrent());
-        if (!DeyeConstants.State.GENERATOR.equals(info.getGridStatus())
+        if (stateContainer.getPrevious() == null || !Boolean.TRUE.equals(stateContainer.getPrevious().getPublished())) {
+            stateContainer.getCurrent().setPublished(true);
+            return false;
+        }
+        if (!(DeyeConstants.State.GENERATOR.equals(info.getGridStatus())
+                && DeyeConstants.State.GRID.equals(stateContainer.getPrevious().getGridStatus()))
                 || (info.getSoc() < fullConfig.getReporting().getGeneratorReportMin()
                 && !Boolean.TRUE.equals(stateContainer.getCurrent().getPublished()))) {
             stateContainer.getCurrent().setPublished(true);

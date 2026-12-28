@@ -42,7 +42,7 @@ public class FirebaseService {
         if (container == null) {
             return null;
         }
-        ResponseEntity<FirebaseContainer> info = client.post().uri(URI.create(host + "?auth=" + auth)).contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON).body(container).retrieve().toEntity(FirebaseContainer.class);
+        ResponseEntity<FirebaseContainer> info = client.put().uri(URI.create(host + "?auth=" + auth)).contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON).body(container).retrieve().toEntity(FirebaseContainer.class);
         if (info.getStatusCode().is2xxSuccessful() && info.hasBody()) {
             return info.getBody();
         } else {
