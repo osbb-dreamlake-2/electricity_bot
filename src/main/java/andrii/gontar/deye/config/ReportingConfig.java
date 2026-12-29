@@ -17,6 +17,8 @@ public class ReportingConfig {
     private String secret;
     @JsonProperty("telegram_chat")
     private String chat;
+    @JsonProperty("telegram_admin_chat")
+    private String adminChat;
     @JsonProperty("generator_reporting")
     private Integer generatorReportMin;
     private List<String> types;

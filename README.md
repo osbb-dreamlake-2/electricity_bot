@@ -19,10 +19,11 @@ Update config file according to your needs.
 enable=true
 telegram_secret = "<telegram bot secret>"
 telegram_chat="@channel_id"
-types=["charge_status", "update_schedule"]
+telegram_admin_chat="@channel_admin_id"
+types=["charge_status", "update_schedule", "logging"]
 logging=false
 battery_low = [70, 60, 50, 40, 30, 25, 20]
-generator_reporting = 95
+generator_reporting = 94
 
 [invertor]
 enable=true

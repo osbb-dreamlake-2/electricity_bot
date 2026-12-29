@@ -1,14 +1,14 @@
 <div>
     <span>
         <p th:if='${event.newType == "STABLE"}'>&#128161; <b>Світло з'явилось.</b></p>
-        <p th:if='${event.newType == "UNSTABLE"}'>&#128293; <b>Електромережа не стабільна (можливо електроенергія надходить від <u>генератора</u>).</b></p>
+        <p th:if='${event.newType == "UNSTABLE"}'>&#128293; <b>Світло є, але інвертор не заряджається (можливо мережа нестабільна).</b></p>
         <p th:if='${event.newType == "OFFLINE"}'>&#128267; <b>Світло зникло.</b></p>
     </span>
     <span th:if='${event.newType == "UNSTABLE"}'>
-        <p>&#9889; Фаза #1: <span th:utext="${event.voltage1}"></span></p>
-        <p>&#9889; Фаза #2: <span th:utext="${event.voltage2}"></span></p>
-        <p>&#9889; Фаза #3: <span th:utext="${event.voltage3}"></span></p>
-        <p>&#9889; Частота: <span th:utext="${event.frequency}"></span></p>
+        <p th:if="${event.voltage1!=null}">&#9889; Фаза #1: <span th:utext="${event.voltage1}"></span></p>
+        <p th:if="${event.voltage2!=null}">&#9889; Фаза #2: <span th:utext="${event.voltage2}"></span></p>
+        <p th:if="${event.voltage3!=null}">&#9889; Фаза #3: <span th:utext="${event.voltage3}"></span></p>
+        <p th:if="${event.frequency != null}">&#9889; Частота: <span th:utext="${event.frequency}"></span></p>
     </span>
     <span>
         <p th:if='${event.prevType == "STABLE"}'>&#128340; Світло було <span

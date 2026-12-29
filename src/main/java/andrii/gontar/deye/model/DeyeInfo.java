@@ -9,7 +9,6 @@ import java.util.List;
 
 @Getter
 @Setter
-@ToString
 public class DeyeInfo {
     private Boolean published;
     private String deviceStatus;

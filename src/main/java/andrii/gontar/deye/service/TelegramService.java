@@ -25,6 +25,12 @@ public class TelegramService {
     }
 
     public boolean sendMessage(String type, String message) {
+        return sendMessage(type, reportingConfig.getChat(), message);
+    }
+    public boolean sendAdminMessage(String type, String message) {
+        return sendMessage(type, reportingConfig.getAdminChat(), message.replaceAll("\n", "<br/>"));
+    }
+    private boolean sendMessage(String type, String chatId,  String message) {
         if (reportingConfig.isLogging()) {
             try {
                 Files.write(Paths.get(String.join("_", type, new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date())+".html")),
@@ -37,7 +43,7 @@ public class TelegramService {
             return false;
         }
         LinkedMultiValueMap<String, String> params = new LinkedMultiValueMap();
-        params.add("chat_id", reportingConfig.getChat());
+        params.add("chat_id", chatId);
         params.add("rich_message", "{\"html\":\"" + message + "\"}");
         UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(url)
                 .queryParams(params);

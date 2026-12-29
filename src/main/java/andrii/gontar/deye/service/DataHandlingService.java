@@ -6,6 +6,7 @@ import andrii.gontar.deye.model.DeyeInfo;
 import andrii.gontar.deye.model.FirebaseContainer;
 import andrii.gontar.deye.model.Interval;
 import org.springframework.web.client.RestClient;
+import tools.jackson.dataformat.toml.TomlMapper;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -41,9 +42,23 @@ public class DataHandlingService {
 
     private FirebaseContainer updateState(DeyeInfo info, Map<Day, List<Interval>> intervals) {
         FirebaseContainer container = firebaseService.getState();
+        TomlMapper mapper = new TomlMapper();
+        String adminMessages = "Before container: <br/>";
+        adminMessages += "<br/>Previous: <br/>" + mapper.writeValueAsString(container.getPrevious());
+        adminMessages += "<br/>Current: <br/>" + mapper.writeValueAsString(container.getCurrent());
+        adminMessages += "<br/>Schedule: <br/>" + mapper.writeValueAsString(container.getSchedule());
+        adminMessages += "<br/><br/>Deye information: " + mapper.writeValueAsString(info);
+        adminMessages += "<br/><br/>Intervals: " + mapper.writeValueAsString(intervals);
         boolean updatedDeye = updateDeyeStatus(container, info);
         boolean updatedSchedule = updateScheduleStatus(container, intervals);
         if (updatedDeye || updatedSchedule) {
+            adminMessages += "<br/><br/>After container: ";
+            adminMessages += "<br/>Previous: <br/>" + mapper.writeValueAsString(container.getPrevious());
+            adminMessages += "<br/>Current: <br/>" + mapper.writeValueAsString(container.getCurrent());
+            adminMessages += "<br/>Schedule: <br/>" + mapper.writeValueAsString(container.getSchedule());
+            adminMessages += "<br/> Update deye: " + updatedDeye;
+            adminMessages += "<br/> Update schedule: " + updatedSchedule;
+            telegramService.sendAdminMessage("logging", adminMessages);
             firebaseService.saveState(container);
         }
         return null;
@@ -78,31 +93,23 @@ public class DataHandlingService {
         }
         if (stateContainer.getCurrent() == null) {
             stateContainer.setCurrent(info);
+            return true;
         } else {
             if (!stateContainer.getCurrent().getGridStatus().equals(info.getGridStatus())) {
+                stateContainer.setPrevious(stateContainer.getCurrent());
                 stateContainer.getPrevious().setFinished(info.getTimestamp());
                 stateContainer.getPrevious().setSocEnded(info.getSoc());
                 info.setStarted(info.getTimestamp());
                 info.setSocStarted(info.getSoc());
-                info.setPublished(false);
+                info.setPublished(true);
                 stateContainer.setCurrent(info);
+            } else {
+                return false;
             }
         }
-        if(Boolean.TRUE.equals(stateContainer.getCurrent().getPublished())){
-            return false;
-        }
         String message = templateService.generateInvertorInfo(stateContainer.getPrevious(), stateContainer.getCurrent());
-        if (stateContainer.getPrevious() == null || !Boolean.TRUE.equals(stateContainer.getPrevious().getPublished())) {
-            stateContainer.getCurrent().setPublished(true);
-            return false;
-        }
-        if (!(DeyeConstants.State.GENERATOR.equals(info.getGridStatus())
-                && DeyeConstants.State.GRID.equals(stateContainer.getPrevious().getGridStatus()))
-                || (info.getSoc() < fullConfig.getReporting().getGeneratorReportMin()
-                && !Boolean.TRUE.equals(stateContainer.getCurrent().getPublished()))) {
-            stateContainer.getCurrent().setPublished(true);
-            telegramService.sendMessage("charge_status", message);
-        }
+        stateContainer.getCurrent().setPublished(true);
+        telegramService.sendMessage("charge_status", message);
         return true;
     }
 }

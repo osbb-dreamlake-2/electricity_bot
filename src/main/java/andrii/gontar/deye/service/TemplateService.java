@@ -51,6 +51,9 @@ public class TemplateService {
     }
 
     private String floatString(Float floatValue) {
+        if(floatValue == null){
+            return null;
+        }
         return String.format("%.2f", floatValue);
     }
 
