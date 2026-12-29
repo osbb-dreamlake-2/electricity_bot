@@ -12,7 +12,7 @@ import java.util.Map;
 @Setter
 @ToString
 public class FirebaseContainer {
-    private DeyeInfo current;
-    private DeyeInfo previous;
+    private DeyeState current;
+    private DeyeState previous;
     private Map<String, List<Interval>> schedule;
 }

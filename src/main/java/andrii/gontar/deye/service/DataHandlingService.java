@@ -1,10 +1,7 @@
 package andrii.gontar.deye.service;
 
 import andrii.gontar.deye.config.FullConfig;
-import andrii.gontar.deye.model.Day;
-import andrii.gontar.deye.model.DeyeInfo;
-import andrii.gontar.deye.model.FirebaseContainer;
-import andrii.gontar.deye.model.Interval;
+import andrii.gontar.deye.model.*;
 import org.springframework.web.client.RestClient;
 import tools.jackson.dataformat.toml.TomlMapper;
 
@@ -92,24 +89,32 @@ public class DataHandlingService {
             return false;
         }
         if (stateContainer.getCurrent() == null) {
-            stateContainer.setCurrent(info);
+            stateContainer.setCurrent(toState(info));
             return true;
         } else {
-            if (!stateContainer.getCurrent().getGridStatus().equals(info.getGridStatus())) {
-                stateContainer.setPrevious(stateContainer.getCurrent());
-                stateContainer.getPrevious().setFinished(info.getTimestamp());
-                stateContainer.getPrevious().setSocEnded(info.getSoc());
-                info.setStarted(info.getTimestamp());
-                info.setSocStarted(info.getSoc());
-                info.setPublished(true);
-                stateContainer.setCurrent(info);
-            } else {
+            if (stateContainer.getCurrent().getGridStatus().equals(info.getGridStatus())) {
                 return false;
             }
+            stateContainer.setPrevious(stateContainer.getCurrent());
+            stateContainer.getPrevious().setFinished(info.getTimestamp());
+            stateContainer.getPrevious().setSocEnded(info.getSoc());
+            stateContainer.setCurrent(toState(info));
         }
         String message = templateService.generateInvertorInfo(stateContainer.getPrevious(), stateContainer.getCurrent());
-        stateContainer.getCurrent().setPublished(true);
         telegramService.sendMessage("charge_status", message);
         return true;
+    }
+
+
+    private DeyeState toState(DeyeInfo info) {
+        DeyeState state = new DeyeState();
+        state.setVoltage(info.getVoltage());
+        state.setFrequency(info.getFrequency());
+        state.setGridStatus(info.getGridStatus());
+        state.setTimestamp(info.getTimestamp());
+        state.setSocStarted(info.getSoc());
+        state.setStarted(info.getTimestamp());
+        state.setPublished(true);
+        return state;
     }
 }

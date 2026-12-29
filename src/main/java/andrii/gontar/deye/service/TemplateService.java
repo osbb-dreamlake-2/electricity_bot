@@ -5,6 +5,7 @@ import andrii.gontar.deye.dto.template.DeyeEvent;
 import andrii.gontar.deye.dto.template.IntervalInfo;
 import andrii.gontar.deye.model.Day;
 import andrii.gontar.deye.model.DeyeInfo;
+import andrii.gontar.deye.model.DeyeState;
 import andrii.gontar.deye.model.Interval;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
@@ -31,7 +32,7 @@ public class TemplateService {
         engine.setTemplateResolver(resolver);
     }
 
-    public String generateInvertorInfo(DeyeInfo previousStatus, DeyeInfo newStatus) {
+    public String generateInvertorInfo(DeyeState previousStatus, DeyeState newStatus) {
         Context context = new Context();
         DeyeEvent event = new DeyeEvent();
         event.setEventTime(newStatus.getTimestamp().format(DateTimeFormatter.ofPattern("HH:mm:ss dd-MM-yyyy")));
