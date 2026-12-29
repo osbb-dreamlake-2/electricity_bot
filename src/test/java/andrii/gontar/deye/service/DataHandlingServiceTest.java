@@ -10,7 +10,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Map;
 
 
 @ExtendWith(MockitoExtension.class)
@@ -147,4 +149,93 @@ class DataHandlingServiceTest {
     }
 
 
+    @Test
+    public void processDataIntervalsSingletonSingleAddInterval() {
+        DataHandlingService service = service();
+        Mockito.when(fullConfig.getDisconnection()).thenReturn(new DisconnectionConfig() {{
+            setQueue("1.1");
+        }});
+        Mockito.when(firebaseService.getState()).thenReturn(new FirebaseContainer() {{
+            setSchedule(Collections.singletonMap("test-day", Collections.singletonList(new Interval(1, 0, 4, 30))));
+        }});
+        Mockito.when(templateService.generateQueueInfo(Mockito.eq("1.1"), Mockito.anyMap())).thenReturn("data message");
+        Mockito.when(deyeService.getInfo()).thenReturn(null);
+        Mockito.when(scheduleService.getSchedule()).thenReturn(Collections.singletonMap(new Day("test-day", 1), Arrays.asList(new Interval(1, 0, 4, 30), new Interval(11, 30, 14, 30))));
+        service.processData();
+        Mockito.verify(telegramService, Mockito.times(1)).sendMessage(Mockito.eq("update_schedule"), Mockito.any());
+        Mockito.verify(telegramService, Mockito.times(1)).sendAdminMessage(Mockito.eq("logging"), Mockito.any());
+        Mockito.verify(templateService, Mockito.times(1)).generateQueueInfo(Mockito.any(), Mockito.any());
+        Mockito.verify(templateService, Mockito.times(0)).generateInvertorInfo(Mockito.any(), Mockito.any());
+        Mockito.verify(firebaseService, Mockito.times(1)).saveState(Mockito.any());
+
+        Mockito.verify(deyeService, Mockito.times(1)).getInfo();
+        Mockito.verify(scheduleService, Mockito.times(1)).getSchedule();
+    }
+
+
+    @Test
+    public void processDataIntervalsSingletonSingleRemoveInterval() {
+        DataHandlingService service = service();
+        Mockito.when(fullConfig.getDisconnection()).thenReturn(new DisconnectionConfig() {{
+            setQueue("1.1");
+        }});
+        Mockito.when(firebaseService.getState()).thenReturn(new FirebaseContainer() {{
+            setSchedule(Collections.singletonMap("test-day", Arrays.asList(new Interval(1, 0, 4, 30), new Interval(11, 30, 14, 30))));
+        }});
+        Mockito.when(templateService.generateQueueInfo(Mockito.eq("1.1"), Mockito.anyMap())).thenReturn("data message");
+        Mockito.when(deyeService.getInfo()).thenReturn(null);
+        Mockito.when(scheduleService.getSchedule()).thenReturn(Collections.singletonMap(new Day("test-day", 1), Arrays.asList(new Interval(1, 0, 4, 30))));
+        service.processData();
+        Mockito.verify(telegramService, Mockito.times(1)).sendMessage(Mockito.eq("update_schedule"), Mockito.any());
+        Mockito.verify(telegramService, Mockito.times(1)).sendAdminMessage(Mockito.eq("logging"), Mockito.any());
+        Mockito.verify(templateService, Mockito.times(1)).generateQueueInfo(Mockito.any(), Mockito.any());
+        Mockito.verify(templateService, Mockito.times(0)).generateInvertorInfo(Mockito.any(), Mockito.any());
+        Mockito.verify(firebaseService, Mockito.times(1)).saveState(Mockito.any());
+
+        Mockito.verify(deyeService, Mockito.times(1)).getInfo();
+        Mockito.verify(scheduleService, Mockito.times(1)).getSchedule();
+    }
+
+    @Test
+    public void processDataIntervalsSingletonRemoveDayInterval() {
+        DataHandlingService service = service();
+        Mockito.when(firebaseService.getState()).thenReturn(new FirebaseContainer() {{
+            setSchedule(Map.of("test-day", Arrays.asList(new Interval(1, 0, 4, 30)), "test-day2", Arrays.asList(new Interval(11, 30, 14, 30))));
+        }});
+        Mockito.when(deyeService.getInfo()).thenReturn(null);
+        Mockito.when(scheduleService.getSchedule()).thenReturn(Collections.singletonMap(new Day("test-day", 1), Arrays.asList(new Interval(1, 0, 4, 30))));
+        service.processData();
+        Mockito.verify(telegramService, Mockito.times(0)).sendMessage(Mockito.eq("update_schedule"), Mockito.any());
+        Mockito.verify(telegramService, Mockito.times(0)).sendAdminMessage(Mockito.eq("logging"), Mockito.any());
+        Mockito.verify(templateService, Mockito.times(0)).generateQueueInfo(Mockito.any(), Mockito.any());
+        Mockito.verify(templateService, Mockito.times(0)).generateInvertorInfo(Mockito.any(), Mockito.any());
+        Mockito.verify(firebaseService, Mockito.times(0)).saveState(Mockito.any());
+
+        Mockito.verify(deyeService, Mockito.times(1)).getInfo();
+        Mockito.verify(scheduleService, Mockito.times(1)).getSchedule();
+    }
+
+
+    @Test
+    public void processDataIntervalsSingletonAddDayInterval() {
+        DataHandlingService service = service();
+        Mockito.when(firebaseService.getState()).thenReturn(new FirebaseContainer() {{
+            setSchedule(Map.of("test-day", Arrays.asList(new Interval(1, 0, 4, 30))));
+        }});
+        Mockito.when(fullConfig.getDisconnection()).thenReturn(new DisconnectionConfig() {{
+            setQueue("1.1");
+        }});
+        Mockito.when(templateService.generateQueueInfo(Mockito.eq("1.1"), Mockito.anyMap())).thenReturn("data message");
+        Mockito.when(deyeService.getInfo()).thenReturn(null);
+        Mockito.when(scheduleService.getSchedule()).thenReturn(Map.of(new Day("test-day", 1), Arrays.asList(new Interval(1, 0, 4, 30)), new Day("test-day2", 2), Arrays.asList(new Interval(11, 30, 14, 30))));
+        service.processData();
+        Mockito.verify(telegramService, Mockito.times(1)).sendMessage(Mockito.eq("update_schedule"), Mockito.any());
+        Mockito.verify(telegramService, Mockito.times(1)).sendAdminMessage(Mockito.eq("logging"), Mockito.any());
+        Mockito.verify(templateService, Mockito.times(1)).generateQueueInfo(Mockito.any(), Mockito.any());
+        Mockito.verify(templateService, Mockito.times(0)).generateInvertorInfo(Mockito.any(), Mockito.any());
+        Mockito.verify(firebaseService, Mockito.times(1)).saveState(Mockito.any());
+
+        Mockito.verify(deyeService, Mockito.times(1)).getInfo();
+        Mockito.verify(scheduleService, Mockito.times(1)).getSchedule();
+    }
 }
