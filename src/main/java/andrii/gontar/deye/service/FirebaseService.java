@@ -2,12 +2,14 @@ package andrii.gontar.deye.service;
 
 import andrii.gontar.deye.config.FirebaseConfig;
 import andrii.gontar.deye.model.FirebaseContainer;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
 
 import java.net.URI;
 
+@Slf4j
 public class FirebaseService {
     private final RestClient client;
     private final FirebaseConfig config;
@@ -24,8 +26,10 @@ public class FirebaseService {
     }
 
     public FirebaseContainer getState() {
+        log.info("Read firebase data");
         ResponseEntity<FirebaseContainer> info = client.get().uri(URI.create(host + "?auth=" + auth)).accept(MediaType.APPLICATION_JSON).retrieve().toEntity(FirebaseContainer.class);
         if(!info.getStatusCode().is2xxSuccessful()){
+            log.warn("State was null");
             return null;
         }
         if (!info.hasBody()) {
@@ -36,6 +40,7 @@ public class FirebaseService {
         }
     }
     public FirebaseContainer saveState(FirebaseContainer container) {
+        log.info("Save firebase data");
         if (!config.isEnable()) {
             return container;
         }
@@ -46,6 +51,7 @@ public class FirebaseService {
         if (info.getStatusCode().is2xxSuccessful() && info.hasBody()) {
             return info.getBody();
         } else {
+            log.warn("Saving firebase data was failed");
             return null;
         }
     }

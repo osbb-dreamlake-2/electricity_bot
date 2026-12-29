@@ -2,6 +2,7 @@ package andrii.gontar.deye;
 
 import andrii.gontar.deye.config.FullConfig;
 import andrii.gontar.deye.service.*;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.cli.*;
 import tools.jackson.dataformat.toml.TomlMapper;
 
@@ -9,9 +10,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-
+@Slf4j
 public class Main {
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) {
         Options options = new Options();
         Option configOption = new Option("c", "config", true, "config file in toml format");
         configOption.setRequired(true);
@@ -27,7 +28,7 @@ public class Main {
                 throw new IOException("File "+fileLocation.toAbsolutePath()+" doesn't exists");
             }
         } catch (ParseException|IOException e) {
-            System.out.println(e.getMessage());
+            log.warn("Pipeline was failed", e);
             formatter.printHelp("java -jar DreamLakeDeyeStat-1.0-SNAPSHOT-all.jar", options);
             System.exit(1);
         }

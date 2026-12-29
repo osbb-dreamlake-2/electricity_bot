@@ -1,6 +1,7 @@
 package andrii.gontar.deye.service;
 
 import andrii.gontar.deye.config.ReportingConfig;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -12,6 +13,7 @@ import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
+@Slf4j
 public class TelegramService {
     private final String url;
     private final RestClient restClient;
@@ -40,8 +42,10 @@ public class TelegramService {
             }
         }
         if (!reportingConfig.isEnable() || !reportingConfig.getTypes().contains(type)) {
+            log.info("Telegram message was skipped");
             return false;
         }
+        log.info("Send telegram message in channel {} type {}", chatId, type);
         LinkedMultiValueMap<String, String> params = new LinkedMultiValueMap();
         params.add("chat_id", chatId);
         params.add("rich_message", "{\"html\":\"" + message + "\"}");

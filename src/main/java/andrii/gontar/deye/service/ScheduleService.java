@@ -5,6 +5,7 @@ import andrii.gontar.deye.dto.response.GridQueue;
 import andrii.gontar.deye.dto.response.KolyBudeToken;
 import andrii.gontar.deye.model.Day;
 import andrii.gontar.deye.model.Interval;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
@@ -12,6 +13,7 @@ import org.springframework.web.client.RestClient;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
+@Slf4j
 public class ScheduleService {
     private static final String HOST = "https://kolybude.com";
     private static final String API_LOGIN = "/api/partners/oauth2/token";
@@ -26,27 +28,31 @@ public class ScheduleService {
 
     public Map<Day, List<Interval>> getSchedule() {
         if(!disconnectionConfig.isEnable()){
+            log.info("Schedule check is disable");
             return Collections.emptyMap();
         }
         String token = login();
         if (token == null) {
+            log.info("Login was failed");
             return null;
         }
         GridQueue queue = queueInfo(token);
         if (queue == null || queue.getSchedules() == null || queue.getPublished() == null) {
+            log.info("Schedule was not published");
             return null;
         }
         Map<Day, List<Interval>> intervals = new HashMap<>();
-        if (queue.getPublished().getToday()) {
+        if (Boolean.TRUE.equals(queue.getPublished().getToday())) {
             intervals.put(new Day(queue.getTodayDate(), 0), queue.getSchedules().getInfo().getToday().stream()
                     .map(this::toInterval).filter(Objects::nonNull).toList());
         } else {
             intervals.put(new Day(queue.getTodayDate(), 0), Collections.emptyList());
         }
-        if (queue.getPublished().getTomorrow()) {
+        if (Boolean.TRUE.equals(queue.getPublished().getTomorrow())) {
             intervals.put(new Day(queue.getTomorrowDate(), 1), queue.getSchedules().getInfo().getTomorrow().stream()
                     .map(this::toInterval).filter(Objects::nonNull).toList());
         }
+        log.info("Intervals was processed for days {}", intervals.keySet());
         return intervals;
     }
 

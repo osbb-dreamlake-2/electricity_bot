@@ -2,6 +2,7 @@ package andrii.gontar.deye.service;
 
 import andrii.gontar.deye.config.FullConfig;
 import andrii.gontar.deye.model.*;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.client.RestClient;
 import tools.jackson.dataformat.toml.TomlMapper;
 
@@ -11,6 +12,7 @@ import java.util.stream.Collectors;
 
 import static andrii.gontar.deye.service.DeyeConstants.InvertorState.ONLINE_VALUE;
 
+@Slf4j
 public class DataHandlingService {
     private final RestClient restClient = RestClient.builder().build();
     private final TelegramService telegramService;
@@ -31,6 +33,16 @@ public class DataHandlingService {
         this.deyeService = new DeyeService(restClient, config.getInvertor());
     }
 
+    public DataHandlingService(FullConfig config, TelegramService telegramService, TemplateService templateService,
+                               ScheduleService scheduleService, FirebaseService firebaseService, DeyeService deyeService) {
+        this.fullConfig = config;
+        this.telegramService = telegramService;
+        this.templateService = templateService;
+        this.scheduleService = scheduleService;
+        this.firebaseService = firebaseService;
+        this.deyeService = deyeService;
+    }
+
     public void processData() {
         DeyeInfo deyeInfo = deyeService.getInfo();
         Map<Day, List<Interval>> intervals = scheduleService.getSchedule();
@@ -49,6 +61,7 @@ public class DataHandlingService {
         boolean updatedDeye = updateDeyeStatus(container, info);
         boolean updatedSchedule = updateScheduleStatus(container, intervals);
         if (updatedDeye || updatedSchedule) {
+            log.info("Update state: deye {}; schedule {}", updatedDeye, updatedSchedule);
             adminMessages += "<br/><br/>After container: ";
             adminMessages += "<br/>Previous: <br/>" + mapper.writeValueAsString(container.getPrevious());
             adminMessages += "<br/>Current: <br/>" + mapper.writeValueAsString(container.getCurrent());
@@ -56,14 +69,19 @@ public class DataHandlingService {
             adminMessages += "<br/> Update deye: " + updatedDeye;
             adminMessages += "<br/> Update schedule: " + updatedSchedule;
             telegramService.sendAdminMessage("logging", adminMessages);
-            firebaseService.saveState(container);
+            return firebaseService.saveState(container);
+        } else {
+            log.info("Changes was not detected");
         }
-        return null;
+        return container;
     }
 
     private boolean updateScheduleStatus(FirebaseContainer stateContainer, Map<Day, List<Interval>> intervals) {
         if (stateContainer.getSchedule() == null) {
             stateContainer.setSchedule(Collections.emptyMap());
+        }
+        if(intervals == null){
+            return false;
         }
         Map<Day, List<Interval>> missedAndChangedDays = new HashMap<>();
         for (Map.Entry<Day, List<Interval>> entry : intervals.entrySet()) {
@@ -76,6 +94,7 @@ public class DataHandlingService {
         if (missedAndChangedDays.isEmpty()) {
             return false;
         }
+        log.info("Changed days: {}", missedAndChangedDays.keySet());
         String template = templateService.generateQueueInfo(fullConfig.getDisconnection().getQueue(), missedAndChangedDays);
         if (template != null) {
             telegramService.sendMessage("update_schedule", template);
@@ -85,20 +104,28 @@ public class DataHandlingService {
     }
 
     private boolean updateDeyeStatus(FirebaseContainer stateContainer, DeyeInfo info) {
-        if (info == null || !ONLINE_VALUE.equals(info.getDeviceStatus())) {
+        if (info == null) {
+            return false;
+        }
+        if (!ONLINE_VALUE.equals(info.getDeviceStatus())) {
+            log.warn("Device status was incorrect: {}", info.getDeviceStatus());
             return false;
         }
         if (stateContainer.getCurrent() == null) {
             stateContainer.setCurrent(toState(info));
+            log.info("Current deye was null, update without publishing");
             return true;
         } else {
             if (stateContainer.getCurrent().getGridStatus().equals(info.getGridStatus())) {
+                log.info("Current deye was not changes {}", info.getGridStatus());
                 return false;
             }
             stateContainer.setPrevious(stateContainer.getCurrent());
             stateContainer.getPrevious().setFinished(info.getTimestamp());
             stateContainer.getPrevious().setSocEnded(info.getSoc());
             stateContainer.setCurrent(toState(info));
+            log.info("Updated deye state from {} -> {}", stateContainer.getPrevious().getGridStatus(), stateContainer.getCurrent().getGridStatus());
+
         }
         String message = templateService.generateInvertorInfo(stateContainer.getPrevious(), stateContainer.getCurrent());
         telegramService.sendMessage("charge_status", message);

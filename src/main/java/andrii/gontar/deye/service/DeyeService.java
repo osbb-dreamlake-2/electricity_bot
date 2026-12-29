@@ -8,6 +8,7 @@ import andrii.gontar.deye.dto.response.InverterDto;
 import andrii.gontar.deye.dto.response.KeyValueData;
 import andrii.gontar.deye.dto.response.TokenDto;
 import andrii.gontar.deye.model.DeyeInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
@@ -21,7 +22,7 @@ import java.util.List;
 import java.util.Objects;
 
 import static andrii.gontar.deye.service.DeyeConstants.InvertorState.*;
-
+@Slf4j
 public class DeyeService {
     private static final String HOST = "https://eu1-developer.deyecloud.com/";
     private final RestClient restClient;
@@ -39,17 +40,18 @@ public class DeyeService {
             return null;
         }
         if (!login()) {
+            log.warn("Deye cloud login was failed");
             return null;
         }
-        ResponseEntity<InverterContainerDto> tokenEntity = restClient
+        ResponseEntity<InverterContainerDto> deyeEntity = restClient
                 .post()
                 .uri(URI.create(HOST.concat(DeyeConstants.Url.DEVICE)))
                 .header("Authorization", "Bearer " + this.token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(new InvertorRequestDto())
                 .retrieve().toEntity(InverterContainerDto.class);
-        if (tokenEntity.getStatusCode().is2xxSuccessful() && tokenEntity.hasBody()) {
-            InverterContainerDto dto = Objects.requireNonNull(tokenEntity.getBody());
+        if (deyeEntity.getStatusCode().is2xxSuccessful() && deyeEntity.hasBody()) {
+            InverterContainerDto dto = Objects.requireNonNull(deyeEntity.getBody());
             InverterDto inverterDto = dto.getDeviceDataList().getFirst();
             DeyeInfo info = new DeyeInfo();
             info.setTimestamp(LocalDateTime.ofInstant(Instant.ofEpochMilli(inverterDto.getCollectionTime() * 1000), ZoneId.of("Europe/Kiev")));
@@ -81,6 +83,7 @@ public class DeyeService {
             }
             return info;
         }
+        log.warn("Deye cloud returns: status {}", deyeEntity.getStatusCode());
         return null;
     }
 
