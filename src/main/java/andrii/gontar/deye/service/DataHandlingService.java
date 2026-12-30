@@ -135,9 +135,11 @@ public class DataHandlingService {
 
     private DeyeState toState(DeyeInfo info) {
         DeyeState state = new DeyeState();
-        state.setVoltage(info.getVoltage());
-        state.setFrequency(info.getFrequency());
         state.setGridStatus(info.getGridStatus());
+        if(DeyeConstants.State.GENERATOR.equals(info.getGridStatus())){
+            state.setVoltage(info.getVoltage());
+            state.setFrequency(info.getFrequency());
+        }
         state.setTimestamp(info.getTimestamp());
         state.setSocStarted(info.getSoc());
         state.setStarted(info.getTimestamp());
