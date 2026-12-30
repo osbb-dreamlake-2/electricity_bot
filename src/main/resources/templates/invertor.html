@@ -5,10 +5,10 @@
         <p th:if='${event.newType == "OFFLINE"}'>&#128267; <b>Світло зникло.</b></p>
     </span>
     <span th:if='${event.newType == "UNSTABLE"}'>
-        <p th:if="${event.voltage1!=null}">&#9889; Фаза #1: <span th:utext="${event.voltage1}"></span></p>
-        <p th:if="${event.voltage2!=null}">&#9889; Фаза #2: <span th:utext="${event.voltage2}"></span></p>
-        <p th:if="${event.voltage3!=null}">&#9889; Фаза #3: <span th:utext="${event.voltage3}"></span></p>
-        <p th:if="${event.frequency != null}">&#9889; Частота: <span th:utext="${event.frequency}"></span></p>
+        <p th:if="${event.voltage1!=null}">&#9889; Фаза #1: <span th:utext="${event.voltage1}"></span>В</p>
+        <p th:if="${event.voltage2!=null}">&#9889; Фаза #2: <span th:utext="${event.voltage2}"></span>В</p>
+        <p th:if="${event.voltage3!=null}">&#9889; Фаза #3: <span th:utext="${event.voltage3}"></span>В</p>
+        <p th:if="${event.frequency != null}">&#9889; Частота: <span th:utext="${event.frequency}"></span>Гц</p>
     </span>
     <span>
         <p th:if='${event.prevType == "STABLE"}'>&#128340; Світло було <span

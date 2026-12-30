@@ -9,6 +9,7 @@ import andrii.gontar.deye.dto.response.KeyValueData;
 import andrii.gontar.deye.dto.response.TokenDto;
 import andrii.gontar.deye.model.DeyeInfo;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Objects;
 
 import static andrii.gontar.deye.service.DeyeConstants.InvertorState.*;
+
 @Slf4j
 public class DeyeService {
     private static final String HOST = "https://eu1-developer.deyecloud.com/";
@@ -49,7 +51,9 @@ public class DeyeService {
                 .header("Authorization", "Bearer " + this.token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(new InvertorRequestDto())
-                .retrieve().toEntity(InverterContainerDto.class);
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, ((request, response) -> log.warn("Error happened: {} {}", request.getURI(), response.getStatusCode())))
+                .toEntity(InverterContainerDto.class);
         if (deyeEntity.getStatusCode().is2xxSuccessful() && deyeEntity.hasBody()) {
             InverterContainerDto dto = Objects.requireNonNull(deyeEntity.getBody());
             InverterDto inverterDto = dto.getDeviceDataList().getFirst();
@@ -99,7 +103,9 @@ public class DeyeService {
                 .body(new LoginDto(invertorConfig.getAppSecret(),
                         invertorConfig.getEmail(),
                         invertorConfig.getPasswordHash()))
-                .retrieve().toEntity(TokenDto.class);
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, ((request, response) -> log.warn("Error happened: {} {}", request.getURI(), response.getStatusCode())))
+                .toEntity(TokenDto.class);
         if (tokenEntity.getStatusCode().is2xxSuccessful() && tokenEntity.hasBody()) {
             this.token = Objects.requireNonNull(tokenEntity.getBody()).getAccessToken();
             return true;
