@@ -24,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.*;
 @ExtendWith(MockitoExtension.class)
 class DeyeServiceTest {
 
-    private static final Logger log = LoggerFactory.getLogger(DeyeServiceTest.class);
     private RestClient restClient;
     private InvertorConfig config;
 

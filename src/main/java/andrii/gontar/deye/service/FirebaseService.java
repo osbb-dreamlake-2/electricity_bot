@@ -3,6 +3,7 @@ package andrii.gontar.deye.service;
 import andrii.gontar.deye.config.FirebaseConfig;
 import andrii.gontar.deye.model.FirebaseContainer;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
@@ -17,7 +18,7 @@ public class FirebaseService {
     public final String auth;
     public final String host;
 
-    public FirebaseService(RestClient client, FirebaseConfig config){
+    public FirebaseService(RestClient client, FirebaseConfig config) {
         this.client = client;
         this.config = config;
 
@@ -27,8 +28,14 @@ public class FirebaseService {
 
     public FirebaseContainer getState() {
         log.info("Read firebase data");
-        ResponseEntity<FirebaseContainer> info = client.get().uri(URI.create(host + "?auth=" + auth)).accept(MediaType.APPLICATION_JSON).retrieve().toEntity(FirebaseContainer.class);
-        if(!info.getStatusCode().is2xxSuccessful()){
+        ResponseEntity<FirebaseContainer> info = client
+                .get()
+                .uri(URI.create(host + "?auth=" + auth))
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, ((request, response) -> log.warn("Error happened: {} {}", request.getURI(), response.getStatusCode())))
+                .toEntity(FirebaseContainer.class);
+        if (!info.getStatusCode().is2xxSuccessful()) {
             log.warn("State was null");
             return null;
         }
@@ -39,6 +46,7 @@ public class FirebaseService {
             return info.getBody();
         }
     }
+
     public FirebaseContainer saveState(FirebaseContainer container) {
         log.info("Save firebase data");
         if (!config.isEnable()) {
@@ -47,7 +55,13 @@ public class FirebaseService {
         if (container == null) {
             return null;
         }
-        ResponseEntity<FirebaseContainer> info = client.put().uri(URI.create(host + "?auth=" + auth)).contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON).body(container).retrieve().toEntity(FirebaseContainer.class);
+        ResponseEntity<FirebaseContainer> info = client.put()
+                .uri(URI.create(host + "?auth=" + auth))
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .body(container).retrieve()
+                .onStatus(HttpStatusCode::isError, ((request, response) -> log.warn("Error happened: {} {}", request.getURI(), response.getStatusCode())))
+                .toEntity(FirebaseContainer.class);
         if (info.getStatusCode().is2xxSuccessful() && info.hasBody()) {
             return info.getBody();
         } else {

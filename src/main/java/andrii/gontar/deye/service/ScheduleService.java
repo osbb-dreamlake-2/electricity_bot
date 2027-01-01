@@ -6,6 +6,7 @@ import andrii.gontar.deye.dto.response.KolyBudeToken;
 import andrii.gontar.deye.model.Day;
 import andrii.gontar.deye.model.Interval;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
@@ -71,10 +72,15 @@ public class ScheduleService {
     }
 
     private String login() {
-        ResponseEntity<KolyBudeToken> tokenResponse = restClient.post().uri(HOST + API_LOGIN).contentType(MediaType.APPLICATION_FORM_URLENCODED)
+        ResponseEntity<KolyBudeToken> tokenResponse = restClient.post()
+                .uri(HOST + API_LOGIN)
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .header("Authorization", "Basic " + Base64.getEncoder()
                         .encodeToString((disconnectionConfig.getClientId()+":"+disconnectionConfig.getClientSecret()).getBytes(StandardCharsets.UTF_8)))
-                .body("grant_type=client_credentials").retrieve().toEntity(KolyBudeToken.class);
+                .body("grant_type=client_credentials")
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, ((request, response) -> log.warn("Error happened: {} {}", request.getURI(), response.getStatusCode())))
+                .toEntity(KolyBudeToken.class);
         if (tokenResponse.getStatusCode().is2xxSuccessful() && tokenResponse.hasBody()) {
             return tokenResponse.getBody().getToken();
         }
